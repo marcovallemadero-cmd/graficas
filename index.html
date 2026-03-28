@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphic World | Secure Professional Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --nv-color: #76b900;
+            --amd-color: #ed1c24;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --main-font: 'Outfit';
+            --header-font: 'Space Grotesk';
+        }
+
+        body {
+            font-family: var(--main-font), sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .font-tech { font-family: var(--header-font), sans-serif; }
+        .cyber-text { font-family: 'Orbitron', sans-serif; letter-spacing: 0.1em; }
+        .mono-text { font-family: 'JetBrains Mono', monospace; }
+
+        #hero-section {
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1), background 0.5s ease;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .gpu-card {
+            background: #0f172a;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid #1e293b;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        .gpu-card:hover {
+            transform: scale(1.02);
+            border-color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .img-container {
+            width: 100%;
+            height: 160px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .gpu-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            inset: 0;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .gpu-label {
+            font-weight: 800;
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            z-index: 10;
+            text-align: center;
+            padding: 0 1rem;
+            pointer-events: none;
+        }
+
+        .label-nvidia { color: var(--nv-color); text-shadow: 0 0 15px rgba(118, 185, 0, 0.6); }
+        .label-amd { color: var(--amd-color); text-shadow: 0 0 15px rgba(237, 28, 36, 0.6); }
+
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.2;
+        }
+
+        .gen-btn { transition: all 0.2s; border: 1px solid #1e293b; white-space: nowrap; }
+        .gen-btn.active { background-color: #3b82f6; color: white; border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+
+        .modal-blur { background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(10px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        .admin-only { display: none !important; }
+        body.edit-mode .admin-only { display: flex !important; }
+
+        #login-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .glitch:hover {
+            animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        #floating-admin-trigger {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 200;
+        }
+    </style>
+</head>
+<body class="edit-mode-disabled">
+
+    <!-- LOGIN PANEL -->
+    <div id="login-panel">
+        <div class="bg-slate-900 p-8 rounded-3xl border border-slate-700 w-full max-w-sm shadow-2xl">
+            <div class="text-center mb-6">
+                <i class="fas fa-fingerprint text-blue-500 text-3xl mb-4"></i>
+                <h3 class="text-xl font-bold font-tech uppercase tracking-widest" data-i18n="verify_title">Verificación</h3>
+                <p class="text-slate-500 text-xs" data-i18n="verify_subtitle">Ingresa la clave maestra</p>
+            </div>
+            <input id="admin-pass-input" type="password" placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white mb-4 outline-none focus:border-blue-500 text-center tracking-widest">
+            <div id="login-error" class="hidden text-red-500 text-[10px] text-center mb-4 uppercase font-bold" data-i18n="wrong_pass">Clave Incorrecta</div>
+            <div class="flex gap-2">
+                <button id="btn-login-submit" onclick="checkPassword()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition uppercase text-xs" data-i18n="access_btn">Acceder</button>
+                <button onclick="closeLogin()" class="px-4 bg-slate-800 text-slate-400 py-3 rounded-xl" data-i18n="close_btn">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING ADMIN TRIGGER -->
+    <div id="floating-admin-trigger">
+        <button onclick="openLogin()" class="w-14 h-14 rounded-full bg-slate-900/80 border border-slate-700 text-white shadow-2xl flex items-center justify-center hover:bg-blue-600 transition group">
+            <i class="fas fa-lock group-hover:hidden"></i>
+            <i class="fas fa-unlock hidden group-hover:block"></i>
+        </button>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section id="hero-section" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 text-center">
+        <div id="hero-overlay" class="absolute inset-0 bg-black/40 hidden"></div>
+        
+        <div class="max-w-4xl relative z-10">
+            <button onclick="openStyleEditor()" class="admin-only absolute -top-12 left-1/2 -translate-x-1/2 bg-blue-600 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest animate-bounce">
+                <i class="fas fa-edit mr-2"></i> Editar Portada
+            </button>
+
+            <h2 id="hero-subtitle" class="text-blue-500 font-tech font-bold tracking-[0.3em] text-sm mb-4 uppercase animate-pulse">Base de Datos</h2>
+            <h1 id="hero-title" class="text-6xl md:text-8xl font-tech font-900 glow-text mb-6 uppercase leading-none">GRAPHIC<br><span class="text-blue-600">WORLD</span></h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto mt-12">
+                <div onclick="enterCatalog('nvidia')" class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-8 rounded-3xl cursor-pointer hover:border-[#76b900] transition group hover:bg-[#76b900]/5">
+                    <i class="fab fa-nvidia text-4xl text-[#76b900] mb-4 group-hover:scale-110 transition"></i>
+                    <h3 class="text-2xl font-bold mb-1 font-tech uppercase tracking-tighter">NVIDIA</h3>
+                    <p class="text-[10px] text-slate-500 uppercase">GeForce Ecosystem</p>
+                </div>
+                <div onclick="enterCatalog('amd')" class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-8 rounded-3xl cursor-pointer hover:border-[#ed1c24] transition group hover:bg-[#ed1c24]/5">
+                    <i class="fab fa-amd text-4xl text-[#ed1c24] mb-4 group-hover:scale-110 transition"></i>
+                    <h3 class="text-2xl font-bold mb-1 font-tech uppercase tracking-tighter">AMD</h3>
+                    <p class="text-[10px] text-slate-500 uppercase">Radeon Technology</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATALOG SECTION -->
+    <div id="catalog-section" class="hidden opacity-0 translate-y-[50px] transition-all duration-700">
+        <nav class="bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="location.reload()">
+                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+                        <i class="fas fa-bolt text-white text-sm"></i>
+                    </div>
+                    <span id="nav-logo" class="text-xl font-900 tracking-tight font-tech uppercase">GW<span class="text-blue-600">.</span></span>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <select onchange="changeLanguage(this.value)" id="lang-selector" class="bg-slate-900 text-slate-400 text-[10px] px-2 py-1 rounded-lg border border-slate-700 focus:outline-none">
+                        <option value="es">ES</option>
+                        <option value="en">EN</option>
+                    </select>
+
+                    <div class="flex bg-slate-900 p-1 rounded-xl gap-1">
+                        <button onclick="selectBrand('nvidia')" id="brand-nv" class="px-4 py-1.5 rounded-lg text-xs font-bold transition">NVIDIA</button>
+                        <button onclick="selectBrand('amd')" id="brand-am" class="px-4 py-1.5 rounded-lg text-xs font-bold transition">AMD</button>
+                    </div>
+                    <button onclick="openStyleEditor()" class="admin-only w-10 h-10 rounded-full bg-slate-800 hover:bg-purple-600 transition flex items-center justify-center text-white">
+                        <i class="fas fa-palette"></i>
+                    </button>
+                    <button id="admin-toggle-btn" onclick="openLogin()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-blue-600 transition flex items-center justify-center text-white">
+                        <i class="fas fa-user-shield"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto px-6 py-12">
+            <div class="flex flex-wrap items-center gap-3 mb-8">
+                <div id="gen-filters" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+                <div class="flex gap-2 admin-only">
+                    <button onclick="addNewSeries()" class="h-8 px-4 bg-blue-600/20 text-blue-400 border border-blue-500/30 hover:bg-blue-600 hover:text-white rounded-full text-[10px] font-black uppercase transition">
+                        <i class="fas fa-plus mr-1"></i> <span data-i18n="new_series">Nueva Serie</span>
+                    </button>
+                    <button onclick="deleteCurrentSeries()" class="h-8 px-4 bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600 hover:text-white rounded-full text-[10px] font-black uppercase transition">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="current-gen-title" class="text-2xl font-tech font-bold uppercase tracking-widest text-slate-400" data-i18n="loading">Cargando...</h2>
+                <button onclick="prepareNewCard()" class="admin-only bg-green-600 hover:bg-green-500 text-white px-6 py-2 rounded-xl text-xs font-black uppercase transition">
+                    <i class="fas fa-plus mr-2"></i> <span data-i18n="add_gpu">Añadir Gráfica</span>
+                </button>
+            </div>
+
+            <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </main>
+    </div>
+
+    <!-- CUSTOMIZATION MODAL -->
+    <div id="style-modal" class="fixed inset-0 z-[500] hidden flex items-center justify-center p-4 modal-blur">
+        <div class="bg-slate-900 w-full max-w-md rounded-3xl p-8 border border-slate-700 shadow-2xl overflow-y-auto max-h-[90vh]">
+            <h3 class="text-2xl font-tech font-bold text-white mb-6 uppercase" data-i18n="visual_editor">Personalización</h3>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="text-[10px] uppercase font-bold text-slate-500 block mb-3">Diseño de Portada</label>
+                    <div class="space-y-3">
+                        <div class="space-y-1">
+                            <span class="text-[9px] text-slate-400 ml-2">Título Principal</span>
+                            <input id="hero-title-input" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-white text-xs outline-none focus:border-blue-500">
+                        </div>
+                        <div class="space-y-1">
+                            <span class="text-[9px] text-slate-400 ml-2">Subtítulo</span>
+                            <input id="hero-subtitle-input" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-white text-xs outline-none focus:border-blue-500">
+                        </div>
+                        <div class="space-y-1">
+                            <span class="text-[9px] text-slate-400 ml-2">Imagen de Fondo (URL)</span>
+                            <input id="hero-bg-input" type="text" placeholder="https://..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-white text-xs outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="saveStyles()" class="flex-1 bg-blue-600 py-3 rounded-xl text-xs font-bold uppercase shadow-lg shadow-blue-600/20" data-i18n="apply_btn">Aplicar Cambios</button>
+                    <button onclick="document.getElementById('style-modal').classList.add('hidden')" class="px-4 bg-slate-800 rounded-xl text-xs font-bold" data-i18n="close_btn">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASS = "$Vallemadero6";
+
+        const i18n = {
+            es: {
+                verify_title: "Verificación",
+                verify_subtitle: "Ingresa la clave maestra",
+                wrong_pass: "Clave Incorrecta",
+                access_btn: "Acceder",
+                close_btn: "Cerrar",
+                new_series: "Nueva Serie",
+                add_gpu: "Añadir Gráfica",
+                visual_editor: "Personalización",
+                apply_btn: "Aplicar Cambios",
+                loading: "Cargando..."
+            },
+            en: {
+                verify_title: "Verification",
+                verify_subtitle: "Enter master key",
+                wrong_pass: "Wrong Password",
+                access_btn: "Access",
+                close_btn: "Close",
+                new_series: "New Series",
+                add_gpu: "Add GPU",
+                visual_editor: "Personalization",
+                apply_btn: "Apply Changes",
+                loading: "Loading..."
+            }
+        };
+
+        const initialStyle = {
+            headerFont: 'Space Grotesk',
+            glowIntensity: 20,
+            heroTitle: 'GRAPHIC<br><span class="text-blue-600">WORLD</span>',
+            heroSubtitle: 'Base de Datos',
+            heroBg: '',
+            lang: 'es'
+        };
+
+        const initialData = {
+            nvidia: { generations: { "RTX 40-Series": [{ id: "nv4090", model: "RTX 4090", vram: "24GB", year: 2022, desc: "Potencia pura.", image: "" }] } },
+            amd: { generations: { "RX 7000-Series": [{ id: "am7900", model: "RX 7900 XTX", vram: "24GB", year: 2022, desc: "RDNA 3.", image: "" }] } }
+        };
+
+        let gpuData = JSON.parse(localStorage.getItem('gw_data_v2')) || initialData;
+        let siteStyle = JSON.parse(localStorage.getItem('gw_style_v2')) || initialStyle;
+        let isAdmin = false;
+        let currentBrand = 'nvidia';
+        let currentGen = null;
+
+        function applyStyles() {
+            document.getElementById('hero-title').innerHTML = siteStyle.heroTitle;
+            document.getElementById('hero-subtitle').innerText = siteStyle.heroSubtitle;
+            
+            const heroSec = document.getElementById('hero-section');
+            const heroOverlay = document.getElementById('hero-overlay');
+            if(siteStyle.heroBg && siteStyle.heroBg.trim() !== "") {
+                heroSec.style.backgroundImage = `url('${siteStyle.heroBg}')`;
+                heroOverlay.classList.remove('hidden');
+            } else {
+                heroSec.style.backgroundImage = "radial-gradient(circle at center, #1e293b 0%, #020617 100%)";
+                heroOverlay.classList.add('hidden');
+            }
+            
+            if(document.getElementById('hero-title-input')) {
+                document.getElementById('hero-title-input').value = siteStyle.heroTitle;
+                document.getElementById('hero-subtitle-input').value = siteStyle.heroSubtitle;
+                document.getElementById('hero-bg-input').value = siteStyle.heroBg || "";
+            }
+        }
+
+        function saveToLocal() {
+            localStorage.setItem('gw_data_v2', JSON.stringify(gpuData));
+            localStorage.setItem('gw_style_v2', JSON.stringify(siteStyle));
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('admin-pass-input').value.trim();
+            if (input === ADMIN_PASS) {
+                isAdmin = true;
+                document.body.classList.add('edit-mode');
+                document.getElementById('admin-toggle-btn').classList.replace('bg-slate-800', 'bg-blue-600');
+                
+                const floatBtn = document.querySelector('#floating-admin-trigger button');
+                floatBtn.classList.replace('bg-slate-900/80', 'bg-blue-600');
+                floatBtn.innerHTML = '<i class="fas fa-tools"></i>';
+                floatBtn.onclick = openStyleEditor;
+
+                closeLogin();
+                renderGrid();
+                renderGenFilters();
+                applyStyles();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function openLogin() {
+            if (isAdmin) {
+                isAdmin = false;
+                document.body.classList.remove('edit-mode');
+                return;
+            }
+            document.getElementById('login-panel').style.display = 'flex';
+        }
+
+        function closeLogin() { document.getElementById('login-panel').style.display = 'none'; }
+
+        function enterCatalog(brand) {
+            currentBrand = brand;
+            document.getElementById('hero-section').style.transform = 'translateY(-100%)';
+            document.getElementById('catalog-section').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('catalog-section').style.opacity = '1';
+                document.getElementById('catalog-section').style.transform = 'translateY(0)';
+                selectBrand(brand);
+            }, 50);
+        }
+
+        function selectBrand(brand) {
+            currentBrand = brand;
+            const gens = Object.keys(gpuData[brand].generations);
+            currentGen = gens.length > 0 ? gens[0] : null;
+            renderGenFilters();
+            renderGrid();
+        }
+
+        function renderGenFilters() {
+            const container = document.getElementById('gen-filters');
+            container.innerHTML = '';
+            if (!currentBrand || !gpuData[currentBrand]) return;
+            
+            const gens = Object.keys(gpuData[currentBrand].generations);
+            gens.forEach(gen => {
+                const btn = document.createElement('button');
+                btn.className = `gen-btn px-4 py-1.5 rounded-full text-[9px] font-black uppercase ${gen === currentGen ? 'active' : 'bg-slate-900 text-slate-400'}`;
+                btn.innerText = gen;
+                btn.onclick = () => { currentGen = gen; renderGenFilters(); renderGrid(); };
+                container.appendChild(btn);
+            });
+            document.getElementById('current-gen-title').innerText = currentGen || "Cargando...";
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            if (!currentGen || !gpuData[currentBrand]) return;
+
+            const cards = gpuData[currentBrand].generations[currentGen] || [];
+            cards.forEach(card => {
+                const hasImg = card.image && card.image !== "";
+                grid.innerHTML += `
+                    <div class="gpu-card group p-5">
+                        <div class="img-container mb-4">
+                            <div class="grid-bg"></div>
+                            ${hasImg ? `<img src="${card.image}" class="gpu-image">` : ''}
+                            <span class="gpu-label ${currentBrand === 'nvidia' ? 'label-nvidia' : 'label-amd'} ${hasImg ? 'opacity-20' : ''}">${card.model}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white mb-2 font-tech uppercase">${card.model}</h3>
+                        <p class="text-[10px] text-slate-500">${card.vram} | ${card.year}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function openStyleEditor() { 
+            document.getElementById('style-modal').classList.remove('hidden'); 
+            applyStyles();
+        }
+
+        function saveStyles() {
+            siteStyle.heroTitle = document.getElementById('hero-title-input').value;
+            siteStyle.heroSubtitle = document.getElementById('hero-subtitle-input').value;
+            siteStyle.heroBg = document.getElementById('hero-bg-input').value;
+            saveToLocal();
+            applyStyles();
+            document.getElementById('style-modal').classList.add('hidden');
+        }
+
+        window.onload = applyStyles;
+    </script>
+</body>
+</html>
